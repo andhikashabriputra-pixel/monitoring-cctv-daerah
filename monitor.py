@@ -179,9 +179,9 @@ def check_stream(cam):
 
 
 # =========================================
-# MAIN
+# MONITOR WORKER
 # =========================================
-def main():
+def monitor_worker():
 
     print("=" * 70)
     print("MONITORING CCTV RTMP DIMULAI")
@@ -192,7 +192,7 @@ def main():
         for cam in config["camera"]:
             check_stream(cam)
 
-        print("\nMenunggu", LOOP_DELAY, "detik...\n")
+        print(f"\nMenunggu {LOOP_DELAY} detik...\n")
 
         time.sleep(LOOP_DELAY)
 
@@ -202,12 +202,12 @@ def main():
 # =========================================
 if __name__ == "__main__":
 
-    # Jalankan cleanup database otomatis
+    # Cleanup database
     cleanup_thread = threading.Thread(
         target=cleanup_history,
         daemon=True
     )
     cleanup_thread.start()
 
-    # Jalankan monitoring
-    main()
+    # Monitoring
+    monitor_worker()

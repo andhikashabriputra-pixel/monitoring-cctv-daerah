@@ -9,6 +9,7 @@ import numpy as np
 import os
 from collections import defaultdict
 from datetime import datetime, timedelta
+import monitor
 
 app = Flask(__name__)
 
@@ -237,13 +238,13 @@ def snapshot_worker():
 
 
 # =========================================
-# START SNAPSHOT WORKER
+# START MONITOR WORKER
 # =========================================
-snapshot_thread = threading.Thread(
-    target=snapshot_worker,
+monitor_thread = threading.Thread(
+    target=monitor.monitor_worker,
     daemon=True
 )
-snapshot_thread.start()
+monitor_thread.start()
 
 # =========================================
 # START CLEANUP HISTORY WORKER
