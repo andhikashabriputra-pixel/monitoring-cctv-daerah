@@ -1,310 +1,309 @@
 {
-  "camera": [
-    
-  {
-    "name": "PasarBantul",
-    "region": "Bantul",
-    "url": "rtmp://103.255.15.138:1935/cctv-bantul/PasarBantul.stream"
-  },
-  {
-    "name": "SimpangPasebanUtara",
-    "region": "Bantul",
-    "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangPasebanUtara.stream"
-  },
-  {
-    "name": "SimpangGoseTimur",
-    "region": "Bantul",
-    "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangGoseTimur.stream"
-  },
-  {
-    "name": "SimpangJejeranUtara",
-    "region": "Bantul",
-    "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangJejeranUtara.stream"
-  },
-  {
-    "name": "SimpangKlodranUtara",
-    "region": "Bantul",
-    "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangKlodranUtara.stream"
-  },
-  {
-    "name": "BunderanSrandakan",
-    "region": "Bantul",
-    "url": "rtmp://103.255.15.138:1935/cctv-bantul/BunderanSrandakan.stream"
-  },
-
-  {
-    "name": "ViewMangunan",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewMangunan.stream"
-  },
-  {
-    "name": "ViewPandansari",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewPandansari.stream"
-  },
-  {
-    "name": "ViewParangtritis",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewParangtritis.stream"
-  },
-  {
-    "name": "ViewNglanggeran",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewNglanggeran.stream"
-  },
-  {
-    "name": "ViewSadeng",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewSadeng.stream"
-  },
-  {
-    "name": "ViewBreksi",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewBreksi.stream"
-  },
-  {
-    "name": "ViewCandiBoko",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewCandiBoko.stream"
-  },
-  {
-    "name": "ViewCandiIjo",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewCandiIjo.stream"
-  },
-  {
-    "name": "ViewTambakboyo",
-    "region": "Public",
-    "url": "rtmp://103.255.15.138:1935/cctv-public/ViewTambakboyo.stream"
-  },
-
-  {
-    "name": "Karangnongko",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/Karangnongko.stream"
-  },
-  {
-    "name": "TetegKulon",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/TetegKulon.stream"
-  },
-  {
-    "name": "TetegWetan",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/TetegWetan.stream"
-  },
-  {
-    "name": "Terminal",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/Terminal.stream"
-  },
-  {
-    "name": "LabKes",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/LabKes.stream"
-  },
-  {
-    "name": "TamanPemda",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/TamanPemda.stream"
-  },
-  {
-    "name": "Watulunyu",
-    "region": "Kulon Progo",
-    "url": "rtmp://103.255.15.222:1935/cctv-kp/Watulunyu.stream"
-  },
-
-  {
-    "name": "TuguSelamatDatangPatuk",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/TuguSelamatDatangPatuk.stream"
-  },
-  {
-    "name": "BunderanPLN",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/BunderanPLN.stream"
-  },
-  {
-    "name": "BunderanSiyonoFix",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/BunderanSiyonoFix.stream"
-  },
-  {
-    "name": "AlunAlunWonosariFix",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/AlunAlunWonosariFix.stream"
-  },
-  {
-    "name": "TPRPantaiBaron1",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/TPRPantaiBaron1.stream"
-  },
-  {
-    "name": "PantaiBaron",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiBaron.stream"
-  },
-  {
-    "name": "KodimGunungkidul",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/KodimGunungkidul.stream"
-  },
-  {
-    "name": "PantaiWediombo",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiWediombo.stream"
-  },
-  {
-    "name": "PantaiDrini",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiDrini.stream"
-  },
-  {
-    "name": "PantaiSepanjangFix",
-    "region": "Gunungkidul",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiSepanjangFix.stream"
-  },
-
-  {
-    "name": "JembatanKrasakMagelang",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/JembatanKrasakMagelang.stream"
-  },
-  {
-    "name": "FlyOver_JomborTimur",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/FlyOver_JomborTimur.stream"
-  },
-  {
-    "name": "PosPolisi_Jombor",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/PosPolisi_Jombor.stream"
-  },
-  {
-    "name": "Pertigaan_PasarGamping",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/Pertigaan_PasarGamping.stream"
-  },
-  {
-    "name": "UPN2",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/UPN2.stream"
-  },
-  {
-    "name": "MaguwoTimur",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.138:1935/atcs/MaguwoTimur.stream"
-  },
-  {
-    "name": "SimpangCitroli",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/SimpangCitroli.stream"
-  },
-  {
-    "name": "Bundaran_UGM2",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/Bundaran_UGM2.stream"
-  },
-  {
-    "name": "Simpang_Kolombo1",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/Simpang_Kolombo1.stream"
-  },
-  {
-    "name": "Denggung",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.138:1935/atcs/Denggung.stream"
-  },
-  {
-    "name": "SimpangPrambanan1",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/SimpangPrambanan1.stream"
-  },
-  {
-    "name": "SimpangKronggahan",
-    "region": "Sleman",
-    "url": "rtmp://103.255.15.138:1935/cctv-kominfosleman/SimpangKronggahan.stream"
-  },
-
-  {
-    "name": "Wirobrajan",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/Wirobrajan.stream"
-  },
-  {
-    "name": "Gramedia",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/Gramedia.stream"
-  },
-  {
-    "name": "MargoUtomo_WismaRatih",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/MargoUtomo_WismaRatih.stream"
-  },
-  {
-    "name": "SimpangTerbanTimur",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangTerbanTimur.stream"
-  },
-  {
-    "name": "SimpangGambiranTimur",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangGambiranTimur.stream"
-  },
-  {
-    "name": "Serangan",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/Serangan.stream"
-  },
-  {
-    "name": "JogokariyanUtara",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/JogokariyanUtara.stream"
-  },
-  {
-    "name": "SimpangMelia",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangMelia.stream"
-  },
-  {
-    "name": "Glagahsari",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/Glagahsari.stream"
-  },
-  {
-    "name": "SimpangBalaikotaBarat",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangBalaikotaBarat.stream"
-  },
-  {
-    "name": "SimpangGondomananSelatan",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangGondomananSelatan.stream"
-  },
-  {
-    "name": "UPTMalio21_UtaraInnaGaruda",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/cctv-uptmalioboro/UPTMalio21_UtaraInnaGaruda.stream"
-  },
-  {
-    "name": "UPTMalio24_SimpangReksobayan",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/cctv-uptmalioboro/UPTMalio24_SimpangReksobayan.stream"
-  },
-  {
-    "name": "KMNol",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/KMNol.stream"
-  },
-  {
-    "name": "Gondomanan",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/Gondomanan.stream"
-  },
-  {
-    "name": "Jlagran",
-    "region": "Yogyakarta",
-    "url": "rtmp://103.255.15.222:1935/atcs-kota/Jlagran.stream"
-  }
-]
+    "camera": [
+        {
+            "name": "SimpangGoseTimur",
+            "region": "Bantul",
+            "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangGoseTimur.stream"
+        },
+        {
+            "name": "SimpangJejeranUtara",
+            "region": "Bantul",
+            "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangJejeranUtara.stream"
+        },
+        {
+            "name": "SimpangKlodranUtara",
+            "region": "Bantul",
+            "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangKlodranUtara.stream",
+            "enabled": true
+        },
+        {
+            "name": "BunderanSrandakan",
+            "region": "Bantul",
+            "url": "rtmp://103.255.15.138:1935/cctv-bantul/BunderanSrandakan.stream"
+        },
+        {
+            "name": "ViewMangunan",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewMangunan.stream"
+        },
+        {
+            "name": "ViewPandansari",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewPandansari.stream"
+        },
+        {
+            "name": "ViewParangtritis",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewParangtritis.stream"
+        },
+        {
+            "name": "ViewNglanggeran",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewNglanggeran.stream"
+        },
+        {
+            "name": "ViewSadeng",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewSadeng.stream"
+        },
+        {
+            "name": "ViewBreksi",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewBreksi.stream"
+        },
+        {
+            "name": "ViewCandiBoko",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewCandiBoko.stream"
+        },
+        {
+            "name": "ViewCandiIjo",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewCandiIjo.stream"
+        },
+        {
+            "name": "ViewTambakboyo",
+            "region": "Public",
+            "url": "rtmp://103.255.15.138:1935/cctv-public/ViewTambakboyo.stream"
+        },
+        {
+            "name": "Karangnongko",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/Karangnongko.stream"
+        },
+        {
+            "name": "TetegKulon",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/TetegKulon.stream",
+            "enabled": true
+        },
+        {
+            "name": "TetegWetan",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/TetegWetan.stream"
+        },
+        {
+            "name": "Terminal",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/Terminal.stream"
+        },
+        {
+            "name": "LabKes",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/LabKes.stream"
+        },
+        {
+            "name": "TamanPemda",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/TamanPemda.stream"
+        },
+        {
+            "name": "Watulunyu",
+            "region": "Kulon Progo",
+            "url": "rtmp://103.255.15.222:1935/cctv-kp/Watulunyu.stream"
+        },
+        {
+            "name": "TuguSelamatDatangPatuk",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/TuguSelamatDatangPatuk.stream"
+        },
+        {
+            "name": "BunderanPLN",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/BunderanPLN.stream"
+        },
+        {
+            "name": "BunderanSiyonoFix",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/BunderanSiyonoFix.stream"
+        },
+        {
+            "name": "AlunAlunWonosariFix",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/AlunAlunWonosariFix.stream"
+        },
+        {
+            "name": "TPRPantaiBaron1",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/TPRPantaiBaron1.stream"
+        },
+        {
+            "name": "PantaiBaron",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiBaron.stream"
+        },
+        {
+            "name": "KodimGunungkidul",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/KodimGunungkidul.stream"
+        },
+        {
+            "name": "PantaiWediombo",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiWediombo.stream"
+        },
+        {
+            "name": "PantaiDrini",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiDrini.stream"
+        },
+        {
+            "name": "PantaiSepanjangFix",
+            "region": "Gunungkidul",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfogk/PantaiSepanjangFix.stream"
+        },
+        {
+            "name": "JembatanKrasakMagelang",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/JembatanKrasakMagelang.stream"
+        },
+        {
+            "name": "FlyOver_JomborTimur",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/FlyOver_JomborTimur.stream"
+        },
+        {
+            "name": "PosPolisi_Jombor",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/PosPolisi_Jombor.stream"
+        },
+        {
+            "name": "Pertigaan_PasarGamping",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/Pertigaan_PasarGamping.stream"
+        },
+        {
+            "name": "UPN2",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/UPN2.stream"
+        },
+        {
+            "name": "MaguwoTimur",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.138:1935/atcs/MaguwoTimur.stream"
+        },
+        {
+            "name": "SimpangCitroli",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/SimpangCitroli.stream"
+        },
+        {
+            "name": "Bundaran_UGM2",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/Bundaran_UGM2.stream"
+        },
+        {
+            "name": "Simpang_Kolombo1",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/Simpang_Kolombo1.stream"
+        },
+        {
+            "name": "Denggung",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.138:1935/atcs/Denggung.stream"
+        },
+        {
+            "name": "SimpangPrambanan1",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.222:1935/cctv-kominfosleman/SimpangPrambanan1.stream"
+        },
+        {
+            "name": "SimpangKronggahan",
+            "region": "Sleman",
+            "url": "rtmp://103.255.15.138:1935/cctv-kominfosleman/SimpangKronggahan.stream"
+        },
+        {
+            "name": "Wirobrajan",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/Wirobrajan.stream"
+        },
+        {
+            "name": "Gramedia",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/Gramedia.stream"
+        },
+        {
+            "name": "MargoUtomo_WismaRatih",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/MargoUtomo_WismaRatih.stream"
+        },
+        {
+            "name": "SimpangTerbanTimur",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangTerbanTimur.stream"
+        },
+        {
+            "name": "SimpangGambiranTimur",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangGambiranTimur.stream"
+        },
+        {
+            "name": "Serangan",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/Serangan.stream"
+        },
+        {
+            "name": "JogokariyanUtara",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/JogokariyanUtara.stream"
+        },
+        {
+            "name": "SimpangMelia",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangMelia.stream"
+        },
+        {
+            "name": "Glagahsari",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/Glagahsari.stream"
+        },
+        {
+            "name": "SimpangBalaikotaBarat",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangBalaikotaBarat.stream"
+        },
+        {
+            "name": "SimpangGondomananSelatan",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/SimpangGondomananSelatan.stream"
+        },
+        {
+            "name": "UPTMalio21_UtaraInnaGaruda",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/cctv-uptmalioboro/UPTMalio21_UtaraInnaGaruda.stream"
+        },
+        {
+            "name": "UPTMalio24_SimpangReksobayan",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/cctv-uptmalioboro/UPTMalio24_SimpangReksobayan.stream",
+            "enabled": true
+        },
+        {
+            "name": "KMNol",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/KMNol.stream"
+        },
+        {
+            "name": "Gondomanan",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/Gondomanan.stream"
+        },
+        {
+            "name": "Jlagran",
+            "region": "Yogyakarta",
+            "url": "rtmp://103.255.15.222:1935/atcs-kota/Jlagran.stream"
+        },
+        {
+            "name": "PasarBantul",
+            "region": "Bantul",
+            "url": "rtmp://103.255.15.138:1935/cctv-bantul/PasarBantul.stream",
+            "enabled": true
+        },
+        {
+            "name": "SimpangPasebanUtara",
+            "region": "Bantul",
+            "url": "rtmp://103.255.15.138:1935/cctv-bantul/SimpangPasebanUtara.stream",
+            "enabled": true
+        }
+    ]
 }

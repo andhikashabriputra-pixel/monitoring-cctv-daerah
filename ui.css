@@ -1,0 +1,162 @@
+/* =========================================================
+   ui.css
+   Style bersama untuk toast notifikasi & modal konfirmasi
+   custom, dipakai di dashboard.py & camera_manager.py
+   (pengganti alert()/confirm() bawaan browser yang jelek
+   dan wajib diklik OK).
+   ========================================================= */
+
+.ui-toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.ui-toast {
+    pointer-events: auto;
+    min-width: 260px;
+    max-width: 360px;
+    background: #0f172a;
+    color: white;
+    padding: 14px 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .28);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border-left: 4px solid #2563eb;
+    opacity: 0;
+    transform: translateX(24px);
+    animation: ui-toast-in .25s ease forwards;
+}
+
+.ui-toast.success { border-left-color: #16a34a; }
+.ui-toast.error   { border-left-color: #dc2626; }
+.ui-toast.info     { border-left-color: #2563eb; }
+
+.ui-toast-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, .12);
+}
+
+.ui-toast.success .ui-toast-icon { color: #4ade80; }
+.ui-toast.error .ui-toast-icon   { color: #f87171; }
+.ui-toast.info .ui-toast-icon     { color: #93c5fd; }
+
+.ui-toast-msg { flex: 1; }
+
+.ui-toast.hide {
+    animation: ui-toast-out .2s ease forwards;
+}
+
+@keyframes ui-toast-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ui-toast-out {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(24px); }
+}
+
+/* ============ MODAL KONFIRMASI ============ */
+
+.ui-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9998;
+    padding: 20px;
+    opacity: 0;
+    animation: ui-fade-in .15s ease forwards;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+@keyframes ui-fade-in { to { opacity: 1; } }
+
+.ui-modal-box {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    width: 380px;
+    max-width: 100%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+    transform: scale(.95);
+    animation: ui-scale-in .15s ease forwards;
+}
+
+@keyframes ui-scale-in { to { transform: scale(1); } }
+
+.ui-modal-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.ui-modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
+}
+
+.ui-modal-message {
+    font-size: 13.5px;
+    color: #64748b;
+    line-height: 1.55;
+    margin: 0 0 22px;
+    white-space: pre-line;
+}
+
+.ui-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.ui-modal-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background .15s ease;
+    font-family: inherit;
+}
+
+.ui-modal-btn.cancel { background: #f1f5f9; color: #334155; }
+.ui-modal-btn.cancel:hover { background: #e2e8f0; }
+
+.ui-modal-btn.danger { background: #dc2626; color: white; }
+.ui-modal-btn.danger:hover { background: #b91c1c; }
+
+.ui-modal-btn.primary { background: #2563eb; color: white; }
+.ui-modal-btn.primary:hover { background: #1d4ed8; }

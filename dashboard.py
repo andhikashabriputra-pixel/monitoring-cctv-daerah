@@ -1,4 +1,4 @@
-from flask import Flask, send_from_directory
+from flask import Flask, send_from_directory, request, redirect, jsonify
 import sqlite3
 import pandas as pd
 import cv2
@@ -10,8 +10,38 @@ import os
 from collections import defaultdict
 from datetime import datetime, timedelta
 import monitor
+from analytics import analytics_bp
 
-app = Flask(__name__)
+# BASE_DIR = folder tempat dashboard.py ini berada, dipakai supaya folder
+# static/ dan snapshots/ selalu ketemu dengan benar, berapa pun cara
+# dashboard.py ini dijalankan (double click, python dashboard.py, dari folder lain, dll).
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    static_folder=os.path.join(BASE_DIR, "static"),
+    static_url_path="/static"
+)
+
+# Daftarkan seluruh route analitik (/analytics dan /analytics/<camera_name>)
+# yang sekarang berada di file analytics.py
+app.register_blueprint(analytics_bp)
+
+# =========================================
+# CEK FILE CHART.JS SAAT STARTUP
+# =========================================
+# Ini supaya kalau file-nya belum ada / salah taruh folder, langsung
+# ketahuan di layar terminal saat dashboard.py dijalankan, bukan diam-diam
+# gagal dan baru ketahuan pas buka halaman Analitik.
+_chart_js_path = os.path.join(BASE_DIR, "static", "vendor", "chart.min.js")
+print("=" * 70)
+if os.path.isfile(_chart_js_path):
+    print(f"[OK] chart.min.js ditemukan di: {_chart_js_path}")
+else:
+    print("[WARNING] chart.min.js TIDAK DITEMUKAN!")
+    print(f"          Flask mencarinya di: {_chart_js_path}")
+    print("          Grafik di halaman Analitik tidak akan muncul sampai file ini ada di situ.")
+print("=" * 70)
 
 # =========================================
 # LOAD CONFIG DARI config.json SAJA
@@ -34,11 +64,67 @@ for cam in CONFIG:
 SNAPSHOT_DIR = "snapshots"
 os.makedirs(SNAPSHOT_DIR, exist_ok=True)
 
+# =========================================
+# DAFTARKAN HALAMAN KELOLA CCTV (TAMBAH + HAPUS)
+# =========================================
+# CONFIG, camera_region, camera_url dikirim sebagai referensi supaya
+# tambah/hapus CCTV di camera_manager.py langsung kelihatan di dashboard
+# utama ini juga, tanpa perlu restart server.
+from camera_manager import camera_bp, init_camera_manager # type: ignore
+
+init_camera_manager(CONFIG, camera_region, camera_url, SNAPSHOT_DIR)
+app.register_blueprint(camera_bp)
+
 # cache waktu snapshot terakhir
 last_snapshot_time = {}
 
 # interval update snapshot (5 menit)
 SNAPSHOT_INTERVAL = 300  # 300 detik = 5 menit
+
+# =========================================
+# AKTIFKAN / NONAKTIFKAN CCTV
+# =========================================
+@app.route("/toggle_camera/<camera_name>", methods=["POST"])
+def toggle_camera(camera_name):
+    """
+    Membalik status enabled/disabled satu kamera.
+    Kamera yang dinonaktifkan tidak akan dicek oleh monitor.py,
+    dan tampil sebagai NONAKTIF di dashboard.
+    """
+
+    # cari kamera di CONFIG (memori) untuk tahu status barunya
+    target = None
+    for cam in CONFIG:
+        if cam["name"] == camera_name:
+            target = cam
+            break
+
+    if target is None:
+        return jsonify({"success": False, "error": "Kamera tidak ditemukan"}), 404
+
+    new_state = not target.get("enabled", True)
+    target["enabled"] = new_state
+
+    # baca ulang file config.json (biar tidak menimpa perubahan lain yang mungkin
+    # terjadi bersamaan, misal ada kamera baru ditambahkan) lalu update satu kamera ini
+    try:
+        with open("config.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        cameras = data["camera"] if isinstance(data, dict) and "camera" in data else data
+
+        for cam in cameras:
+            if cam["name"] == camera_name:
+                cam["enabled"] = new_state
+                break
+
+        with open("config.json", "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+    return jsonify({"success": True, "camera": camera_name, "enabled": new_state})
 
 
 # =========================================
@@ -90,6 +176,8 @@ def get_history_df(limit=300):
     finally:
         conn.close()
     return df
+
+
 
 # =========================================
 # HAPUS HISTORI LEBIH DARI 14 HARI
@@ -247,6 +335,15 @@ monitor_thread = threading.Thread(
 monitor_thread.start()
 
 # =========================================
+# START SNAPSHOT WORKER
+# =========================================
+snapshot_thread = threading.Thread(
+    target=snapshot_worker,
+    daemon=True
+)
+snapshot_thread.start()
+
+# =========================================
 # START CLEANUP HISTORY WORKER
 # =========================================
 cleanup_thread = threading.Thread(
@@ -265,11 +362,35 @@ def snapshot_image(camera_name):
     return send_from_directory(SNAPSHOT_DIR, filename)
 
 
+
 # =========================================
 # DASHBOARD
 # =========================================
 @app.route("/")
 def home():
+
+    # Auto refresh (dalam detik). Boleh custom, dibatasi 10 detik - 6 jam
+    # supaya tidak disalahgunakan / lupa ketik dan bikin server kebanjiran request.
+    REFRESH_MIN_SEC = 10
+    REFRESH_MAX_SEC = 6 * 60 * 60
+
+    refresh_raw = request.args.get("refresh", "300")
+    try:
+        refresh_sec = int(float(refresh_raw))
+    except (TypeError, ValueError):
+        refresh_sec = 300
+
+    refresh_sec = max(REFRESH_MIN_SEC, min(REFRESH_MAX_SEC, refresh_sec))
+    refresh = str(refresh_sec)
+
+    REFRESH_PRESETS = ["60", "180", "300", "600", "900", "1800"]
+    is_preset_refresh = refresh in REFRESH_PRESETS
+
+    if refresh_sec % 60 == 0:
+        refresh_minutes_display = str(refresh_sec // 60)
+    else:
+        refresh_minutes_display = f"{refresh_sec / 60:.2f}".rstrip("0").rstrip(".")
+
     # Ambil status terbaru dari DB
     latest_status_map = get_latest_status_map()
 
@@ -308,9 +429,15 @@ def home():
     offline_count = 0
     unstable_count = 0
     error_count = 0
+    disabled_count = 0
 
     for cam in CONFIG:
         name = cam["name"]
+
+        if not cam.get("enabled", True):
+            disabled_count += 1
+            continue
+
         status = latest_status_map.get(name, {}).get("status", "OFFLINE")
 
         if status == "ONLINE":
@@ -332,6 +459,8 @@ def home():
 
         for cam in cams:
             name = cam["name"]
+            cam_enabled = cam.get("enabled", True)
+
             latest = latest_status_map.get(name, {})
             status = latest.get("status", "OFFLINE")
             fps = latest.get("fps", 0)
@@ -349,14 +478,21 @@ def home():
             else:
                 last_time = "-"
 
-            # warna badge status
-            if status == "ONLINE":
+            # warna & label badge status
+            if not cam_enabled:
+                badge_label = "NONAKTIF"
+                badge_color = "#94a3b8"
+            elif status == "ONLINE":
+                badge_label = status
                 badge_color = "#16a34a"
             elif status == "UNSTABLE":
+                badge_label = status
                 badge_color = "#f59e0b"
             elif status == "ERROR":
+                badge_label = status
                 badge_color = "#7c3aed"
             else:
+                badge_label = status
                 badge_color = "#dc2626"
 
             # tambahkan cache busting supaya browser ambil gambar terbaru
@@ -367,8 +503,12 @@ def home():
             else:
                 img_html = f'<div class="no-image">Snapshot belum tersedia</div>'
 
+            card_class = "camera-card" + (" disabled" if not cam_enabled else "")
+            toggle_label = "Aktifkan" if not cam_enabled else "Nonaktifkan"
+            toggle_class = "btn-toggle btn-enable" if not cam_enabled else "btn-toggle btn-disable"
+
             cctv_sections += f"""
-            <div class="camera-card">
+            <div class="{card_class}" id="card-{name}">
                 <div class="card-header">
                     <div>
                         <h3>{name}</h3>
@@ -388,11 +528,16 @@ def home():
                     </div>
 
                     <span class="status-badge" style="background:{badge_color};">
-                        {status}
+                        {badge_label}
                     </span>
                 </div>
 
                 {img_html}
+
+                <div class="card-footer">
+                    <a class="card-analytics-link" href="/analytics/{name}">Lihat Analitik &rarr;</a>
+                    <button type="button" class="{toggle_class}" onclick="toggleCamera('{name}')">{toggle_label}</button>
+                </div>
 
             </div>
             """
@@ -426,361 +571,460 @@ def home():
     <html>
     <head>
         <title>Dashboard Monitoring CCTV</title>
-        <meta http-equiv="refresh" content="300">
+        <meta http-equiv="refresh" content="{refresh}">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="/static/css/ui.css">
+        <script src="/static/js/ui.js"></script>
         <style>
-            body{{
-                margin:0;
-                font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-                background:#eef2f7;
-                color:#1e293b;
+            :root {{
+                --navy-900: #0f172a;
+                --navy-700: #1e3a8a;
+                --blue-600: #2563eb;
+                --blue-700: #1d4ed8;
+                --bg: #eef2f7;
+                --surface: #ffffff;
+                --text: #0f172a;
+                --text-muted: #64748b;
+                --border: #e2e8f0;
+                --green: #16a34a;
+                --amber: #f59e0b;
+                --red: #dc2626;
+                --purple: #7c3aed;
+                --radius-lg: 16px;
+                --radius-md: 12px;
+                --radius-sm: 8px;
+                --shadow-sm: 0 2px 8px rgba(15, 23, 42, .06);
+                --shadow-md: 0 8px 20px rgba(15, 23, 42, .08);
+                --shadow-lg: 0 14px 30px rgba(15, 23, 42, .14);
             }}
 
-            /* ================= HEADER ================= */
+            * {{ box-sizing: border-box; }}
 
-            .header{{
-                background:linear-gradient(90deg,#0f172a,#1e3a8a);
-                color:white;
-                padding:22px 35px;
-                box-shadow:0 3px 10px rgba(0,0,0,.2);
+            body {{
+                margin: 0;
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                -webkit-font-smoothing: antialiased;
             }}
 
-            .header h1{{
-                margin:0;
-                font-size:30px;
-                font-weight:700;
+            /* ============ HEADER ============ */
+
+            .header {{
+                background: linear-gradient(90deg, var(--navy-900), var(--navy-700));
+                color: white;
+                padding: 24px 32px;
+                box-shadow: var(--shadow-md);
             }}
 
-            .header p{{
-                margin-top:8px;
-                color:#dbeafe;
-            }}
-            /* ================= CONTAINER ================= */
-
-            .container{{
-                padding:30px;
+            .header-top {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 16px;
             }}
 
-            /* ================= SUMMARY ================= */
-
-            .summary{{
-                display:grid;
-                grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-                gap:20px;
-                margin-bottom:35px;
+            .header h1 {{
+                margin: 0;
+                font-size: 26px;
+                font-weight: 700;
+                letter-spacing: -.01em;
             }}
 
-            .summary-card{{
-
-                background:white;
-
-                border-radius:15px;
-
-                padding:20px;
-
-                box-shadow:0 8px 20px rgba(0,0,0,.08);
-
-                transition:.3s;
-
-                border-top:5px solid #2563eb;
+            .header p {{
+                margin: 6px 0 0;
+                color: #cbd5f5;
+                font-size: 14px;
             }}
 
-            .summary-card:hover{{
-
-                transform:translateY(-6px);
-
-                box-shadow:0 10px 25px rgba(0,0,0,.15);
-
+            .btn-add {{
+                background: #22c55e;
+                color: white;
+                padding: 11px 18px;
+                border-radius: var(--radius-sm);
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 14px;
+                white-space: nowrap;
+                transition: background .2s ease;
             }}
 
-            .summary-card h3{{
+            .btn-add:hover {{ background: #16a34a; }}
 
-                margin:0;
-
-                color:#64748b;
-
-                font-size:15px;
-
+            .btn-analytics {{
+                background: rgba(255, 255, 255, .12);
+                color: white;
+                padding: 11px 18px;
+                border-radius: var(--radius-sm);
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 14px;
+                white-space: nowrap;
+                transition: background .2s ease;
             }}
 
-            .summary-card p{{
+            .btn-analytics:hover {{ background: rgba(255, 255, 255, .22); }}
 
-                margin-top:15px;
-
-                font-size:36px;
-
-                font-weight:bold;
-
+            .header-actions {{
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+                background: rgba(255, 255, 255, .08);
+                border: 1px solid rgba(255, 255, 255, .14);
+                padding: 10px;
+                border-radius: 14px;
             }}
 
-            /* ================= TITLE ================= */
-
-            .section-title{{
-
-                margin-top:50px;
-
-                margin-bottom:25px;
-
-                font-size:28px;
-
-                font-weight:700;
-
-                color:#1e293b;
-
+            .refresh-select {{
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: rgba(255, 255, 255, .12);
+                padding: 6px 6px 6px 14px;
+                border-radius: var(--radius-sm);
             }}
 
-            /* ================= REGION ================= */
-
-            .region-block{{
-
-                margin-bottom:45px;
-
+            .refresh-select label {{
+                font-size: 13px;
+                color: #e2e8f0;
+                white-space: nowrap;
             }}
 
-            .region-block h2{{
-
-                margin-bottom:20px;
-
-                padding-left:15px;
-
-                border-left:6px solid #2563eb;
-
-                color:#0f172a;
-
+            .refresh-select select {{
+                padding: 8px 12px;
+                border-radius: 6px;
+                border: none;
+                font-size: 13px;
+                cursor: pointer;
+                background: white;
+                color: var(--text);
             }}
 
-            /* ================= GRID ================= */
-
-            .camera-grid{{
-
-                display:grid;
-
-                grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
-
-                gap:25px;
-
+            .custom-refresh-box {{
+                display: flex;
+                align-items: center;
+                gap: 6px;
             }}
 
-            /* ================= CARD ================= */
-
-            .camera-card{{
-
-                background:white;
-
-                border-radius:16px;
-
-                overflow:hidden;
-
-                box-shadow:0 6px 15px rgba(0,0,0,.08);
-
-                transition:.3s;
-
+            .custom-refresh-box input {{
+                width: 64px;
+                padding: 7px 8px;
+                border-radius: 6px;
+                border: none;
+                font-size: 13px;
+                text-align: center;
             }}
 
-            .camera-card:hover{{
-
-                transform:translateY(-5px);
-
-                box-shadow:0 12px 25px rgba(0,0,0,.15);
-
+            .custom-refresh-box span {{
+                font-size: 12.5px;
+                color: #e2e8f0;
             }}
 
-            /* ================= HEADER CARD ================= */
-
-            .card-header{{
-
-                display:flex;
-
-                justify-content:space-between;
-
-                align-items:flex-start;
-
-                padding:18px;
-
-                background:#f8fafc;
-
+            .custom-refresh-box button {{
+                background: #22c55e;
+                color: white;
+                border: none;
+                padding: 7px 12px;
+                border-radius: 6px;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
             }}
 
-            .card-header h3{{
+            .custom-refresh-box button:hover {{ background: #16a34a; }}
 
-                margin:0;
+            /* ============ CONTAINER ============ */
 
-                font-size:18px;
+            .container {{ padding: 28px 32px 48px; }}
 
-                color:#0f172a;
+            /* ============ SUMMARY ============ */
 
+            .summary {{
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+                gap: 18px;
+                margin-bottom: 40px;
             }}
 
-            .meta{{
-
-                font-size:13px;
-
-                color:#64748b;
-
-                margin-top:5px;
-
+            .summary-card {{
+                background: var(--surface);
+                border-radius: var(--radius-lg);
+                padding: 20px 22px;
+                box-shadow: var(--shadow-sm);
+                border-top: 4px solid var(--blue-600);
+                transition: transform .2s ease, box-shadow .2s ease;
             }}
 
-            /* ================= BADGE ================= */
-
-            .status-badge{{
-
-                color:white;
-
-                padding:7px 14px;
-
-                border-radius:20px;
-
-                font-size:12px;
-
-                font-weight:bold;
-
+            .summary-card:hover {{
+                transform: translateY(-4px);
+                box-shadow: var(--shadow-md);
             }}
 
-            /* ================= IMAGE ================= */
-
-            .camera-card img{{
-
-                width:100%;
-
-                height:260px;
-
-                object-fit:cover;
-
-                background:black;
-
+            .summary-card h3 {{
+                margin: 0;
+                color: var(--text-muted);
+                font-size: 13px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .04em;
             }}
 
-            .no-image{{
-
-                width:100%;
-
-                height:260px;
-
-                background:#1e293b;
-
-                color:white;
-
-                display:flex;
-
-                align-items:center;
-
-                justify-content:center;
-
-                font-size:15px;
-
+            .summary-card p {{
+                margin: 10px 0 0;
+                font-size: 32px;
+                font-weight: 700;
+                line-height: 1;
             }}
 
-            /* ================= HISTORY ================= */
+            /* ============ SECTION TITLE ============ */
 
-            .history-wrapper{{
-
-                margin-top:25px;
-
-                background:white;
-
-                border-radius:15px;
-
-                overflow:hidden;
-
-                box-shadow:0 6px 15px rgba(0,0,0,.08);
-
+            .section-title {{
+                margin: 0 0 20px;
+                font-size: 22px;
+                font-weight: 700;
+                color: var(--navy-900);
             }}
 
-            .history-table{{
+            .section-title.spaced {{ margin-top: 48px; }}
 
-                width:100%;
+            /* ============ REGION ============ */
 
-                border-collapse:collapse;
+            .region-block {{ margin-bottom: 38px; }}
 
+            .region-block h2 {{
+                margin: 0 0 16px;
+                padding-left: 14px;
+                border-left: 5px solid var(--blue-600);
+                font-size: 18px;
+                color: var(--navy-900);
             }}
 
-            .history-table thead{{
+            /* ============ CAMERA GRID / CARD ============ */
 
-                position:sticky;
-
-                top:0;
-
-                background:#1e3a8a;
-
+            .camera-grid {{
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 20px;
             }}
 
-            .history-table th{{
-
-                color:white;
-
-                padding:12px;
-
-                font-size:14px;
-
+            .camera-card {{
+                background: var(--surface);
+                border-radius: var(--radius-lg);
+                overflow: hidden;
+                box-shadow: var(--shadow-sm);
+                transition: transform .2s ease, box-shadow .2s ease;
+                display: flex;
+                flex-direction: column;
             }}
 
-            .history-table td{{
-
-                padding:10px;
-
-                text-align:center;
-
-                border-bottom:1px solid #e5e7eb;
-
+            .camera-card:hover {{
+                transform: translateY(-4px);
+                box-shadow: var(--shadow-lg);
             }}
 
-            .history-table tr:nth-child(even){{
-
-                background:#f8fafc;
-
+            .card-header {{
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 16px 18px;
+                background: #f8fafc;
+                border-bottom: 1px solid var(--border);
             }}
 
-            .history-table tr:hover{{
-
-                background:#dbeafe;
-
+            .card-header h3 {{
+                margin: 0;
+                font-size: 16px;
+                color: var(--navy-900);
+                line-height: 1.3;
             }}
 
-            /* ================= SCROLL ================= */
-
-            .history-wrapper{{
-
-                max-height:550px;
-
-                overflow:auto;
-
+            .meta {{
+                font-size: 12.5px;
+                color: var(--text-muted);
+                margin-top: 4px;
             }}
 
-            /* ================= RESPONSIVE ================= */
-
-            @media(max-width:768px){{
-
-            .header{{
-
-            padding:20px;
-
+            .status-badge {{
+                flex-shrink: 0;
+                color: white;
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: .03em;
+                text-transform: uppercase;
             }}
 
-            .header h1{{
-
-            font-size:24px;
-
+            .camera-card img {{
+                width: 100%;
+                height: 200px;
+                object-fit: cover;
+                background: #0f172a;
+                display: block;
             }}
 
-            .camera-grid{{
-
-            grid-template-columns:1fr;
-
+            .no-image {{
+                width: 100%;
+                height: 200px;
+                background: var(--navy-900);
+                color: #94a3b8;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 13px;
+                text-align: center;
+                padding: 0 20px;
             }}
 
-            .summary{{
+            /* ============ KAMERA NONAKTIF ============ */
 
-            grid-template-columns:repeat(2,1fr);
+            .camera-card.disabled {{ opacity: .7; }}
 
+            .camera-card.disabled img,
+            .camera-card.disabled .no-image {{
+                filter: grayscale(1) brightness(.7);
             }}
 
+            /* ============ FOOTER KARTU ============ */
+
+            .card-footer {{
+                display: flex;
+                align-items: stretch;
+                border-top: 1px solid var(--border);
+                background: #f8fafc;
+            }}
+
+            .card-analytics-link {{
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 10px;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--blue-600);
+                text-decoration: none;
+            }}
+
+            .card-analytics-link:hover {{ background: #eef2f7; }}
+
+            .btn-toggle {{
+                flex-shrink: 0;
+                border: none;
+                border-left: 1px solid var(--border);
+                padding: 10px 16px;
+                font-size: 12.5px;
+                font-weight: 700;
+                cursor: pointer;
+                color: white;
+                transition: filter .15s ease;
+            }}
+
+            .btn-toggle:hover {{ filter: brightness(1.08); }}
+
+            .btn-toggle.btn-disable {{ background: var(--red); }}
+            .btn-toggle.btn-enable {{ background: var(--green); }}
+
+            /* ============ HISTORY TABLE ============ */
+
+            .history-wrapper {{
+                margin-top: 4px;
+                background: var(--surface);
+                border-radius: var(--radius-lg);
+                overflow: auto;
+                max-height: 550px;
+                box-shadow: var(--shadow-sm);
+            }}
+
+            .history-table {{
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13.5px;
+            }}
+
+            .history-table thead {{
+                position: sticky;
+                top: 0;
+                background: var(--navy-700);
+                z-index: 1;
+            }}
+
+            .history-table th {{
+                color: white;
+                padding: 12px 10px;
+                font-size: 13px;
+                font-weight: 600;
+                text-align: center;
+            }}
+
+            .history-table td {{
+                padding: 10px;
+                text-align: center;
+                border-bottom: 1px solid var(--border);
+                color: #334155;
+            }}
+
+            .history-table tr:nth-child(even) {{ background: #f8fafc; }}
+            .history-table tr:hover {{ background: #dbeafe; }}
+
+            /* ============ RESPONSIVE ============ */
+
+            @media (max-width: 768px) {{
+                .header {{ padding: 18px 20px; }}
+                .header h1 {{ font-size: 21px; }}
+                .header-top {{ flex-direction: column; align-items: flex-start; }}
+                .header-actions {{ width: 100%; }}
+                .refresh-select {{ width: 100%; justify-content: space-between; }}
+                .container {{ padding: 20px 18px 36px; }}
+                .camera-grid {{ grid-template-columns: 1fr; }}
+                .summary {{ grid-template-columns: repeat(2, 1fr); }}
             }}
         </style>
     </head>
     <body>
         <div class="header">
-            <h1>Dashboard Monitoring CCTV per Wilayah</h1>
-            <p>auto refresh setiap 5 menit.</p>
+            <div class="header-top">
+                <div>
+                    <h1>Dashboard Monitoring CCTV</h1>
+                    <p>Monitoring CCTV DIY</p>
+                </div>
+
+                <div class="header-actions">
+                    <a href="/analytics" class="btn-analytics">Analitik Trafik</a>
+                    <a href="/add_camera" class="btn-add">+ Tambah CCTV</a>
+
+                    <div class="refresh-select">
+                        <label>Refresh :</label>
+                        <select id="refreshPreset" onchange="handleRefreshChange(this.value)">
+                            <option value="60" {"selected" if refresh=="60" else ""}>1 Menit</option>
+                            <option value="180" {"selected" if refresh=="180" else ""}>3 Menit</option>
+                            <option value="300" {"selected" if refresh=="300" else ""}>5 Menit</option>
+                            <option value="600" {"selected" if refresh=="600" else ""}>10 Menit</option>
+                            <option value="900" {"selected" if refresh=="900" else ""}>15 Menit</option>
+                            <option value="1800" {"selected" if refresh=="1800" else ""}>30 Menit</option>
+                            <option value="custom" {"selected" if not is_preset_refresh else ""}>Custom&hellip;</option>
+                        </select>
+
+                        <div id="customRefreshBox" class="custom-refresh-box" style="display:{'flex' if not is_preset_refresh else 'none'};">
+                            <input
+                                type="number"
+                                id="customRefreshInput"
+                                min="0.2"
+                                step="0.1"
+                                value="{refresh_minutes_display}"
+                                placeholder="Menit"
+                                onkeydown="if(event.key==='Enter'){{applyCustomRefresh();}}"
+                            >
+                            <span>menit</span>
+                            <button type="button" onclick="applyCustomRefresh()">Set</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="container">
@@ -791,30 +1035,79 @@ def home():
                 </div>
                 <div class="summary-card">
                     <h3>Online</h3>
-                    <p style="color:#16a34a;">{online_count}</p>
+                    <p style="color:var(--green);">{online_count}</p>
                 </div>
                 <div class="summary-card">
                     <h3>Unstable</h3>
-                    <p style="color:#f59e0b;">{unstable_count}</p>
+                    <p style="color:var(--amber);">{unstable_count}</p>
                 </div>
                 <div class="summary-card">
                     <h3>Offline</h3>
-                    <p style="color:#dc2626;">{offline_count}</p>
+                    <p style="color:var(--red);">{offline_count}</p>
                 </div>
                 <div class="summary-card">
                     <h3>Error</h3>
-                    <p style="color:#7c3aed;">{error_count}</p>
+                    <p style="color:var(--purple);">{error_count}</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Nonaktif</h3>
+                    <p style="color:#94a3b8;">{disabled_count}</p>
                 </div>
             </div>
 
             <h2 class="section-title">CCTV Snapshot per Wilayah</h2>
             {cctv_sections}
 
-            <h2 class="section-title">Histori Monitoring</h2>
+            <h2 class="section-title spaced">Histori Monitoring</h2>
             <div class="history-wrapper">
                 {history_html}
             </div>
         </div>
+
+        <script>
+            function handleRefreshChange(value) {{
+                if (value === 'custom') {{
+                    document.getElementById('customRefreshBox').style.display = 'flex';
+                    document.getElementById('customRefreshInput').focus();
+                    return;
+                }}
+                window.location = '/?refresh=' + value;
+            }}
+
+            function applyCustomRefresh() {{
+                const input = document.getElementById('customRefreshInput');
+                const minutes = parseFloat(input.value);
+
+                if (!minutes || minutes <= 0) {{
+                    UIToast('Masukkan jumlah menit yang valid (lebih dari 0).', 'error');
+                    return;
+                }}
+
+                const seconds = Math.round(minutes * 60);
+                window.location = '/?refresh=' + seconds;
+            }}
+
+            function toggleCamera(name) {{
+                const btn = event.target;
+                btn.disabled = true;
+                btn.textContent = '...';
+
+                fetch('/toggle_camera/' + encodeURIComponent(name), {{ method: 'POST' }})
+                    .then(res => res.json())
+                    .then(data => {{
+                        if (data.success) {{
+                            window.location.reload();
+                        }} else {{
+                            UIToast('Gagal mengubah status: ' + (data.error || 'unknown error'), 'error');
+                            btn.disabled = false;
+                        }}
+                    }})
+                    .catch(err => {{
+                        UIToast('Gagal menghubungi server: ' + err, 'error');
+                        btn.disabled = false;
+                    }});
+            }}
+        </script>
     </body>
     </html>
     """
